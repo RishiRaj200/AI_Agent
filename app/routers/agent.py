@@ -8,30 +8,41 @@ router = APIRouter()
 
 @router.post("/agent")
 def ai_agent(body: dict):
-    user_message = body.get("message", "").strip().lower()
+    user_message = body.get("message", "").strip()
+    if not user_message:
+        return {"type": "text", "data": "Please type something!"}
 
-    if user_message in ["hi", "hello", "hey"]:
-        tool_name = "GENERAL_CONVERSATION"
-        params = {}
-    else:
-        routing_prompt = ROUTING_PROMPT.format(user_message=user_message)
-        ai_reply = ask_phi(routing_prompt, num_predict=60)
-        print("AI RAW RESPONSE:", ai_reply)
+    # Let the LLM decide everything — no keyword guessing
+    routing_prompt = ROUTING_PROMPT.format(user_message=user_message.lower())
+    ai_reply = ask_phi(routing_prompt, num_predict=80)
+    print("AI RAW RESPONSE:", ai_reply)
 
-        action = extract_json(ai_reply)
-        if not action:
-            return {"type": "text", "data": "Sorry, I couldn't understand that. Try asking about trending products!"}
+    action = extract_json(ai_reply)
+    print("EXTRACTED ACTION:", action)
 
-        print("EXTRACTED ACTION:", action)
-        tool_name = action.get("tool")
-        params = action.get("params", {})
+    if not action:
+        # Fallback to chat if routing fails
+        chat_prompt = CHAT_PROMPT.format(user_message=user_message)
+        reply = ask_phi(chat_prompt, num_predict=100)
+        return {"type": "text", "data": reply.strip()}
+
+    tool_name = action.get("tool", "GENERAL_CONVERSATION")
+    params = action.get("params", {})
+
+    # Validate SEARCH_PRODUCTS has a usable searchTerm
+    if tool_name == "SEARCH_PRODUCTS":
+        search_term = params.get("searchTerm", "").strip()
+        if not search_term or len(search_term) < 2:
+            tool_name = "GENERAL_CONVERSATION"
 
     if tool_name == "GENERAL_CONVERSATION":
         chat_prompt = CHAT_PROMPT.format(user_message=user_message)
-        reply = ask_phi(chat_prompt, num_predict=80)
+        reply = ask_phi(chat_prompt, num_predict=100)
         return {"type": "text", "data": reply.strip()}
 
     api_response = call_tool(tool_name, params)
+    print("API RESPONSE:", str(api_response)[:300])
+
     if not api_response or "error" in api_response:
         return {"type": "text", "data": "Sorry, I couldn't fetch that right now. Please try again."}
 

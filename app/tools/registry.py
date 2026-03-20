@@ -14,5 +14,25 @@ TOOLS = {
                 }
             }
         }
+    },
+
+    "SEARCH_PRODUCTS": {
+        "method": "POST",
+        "url": "https://headless.logixal.com/products/VT/plp",
+        "body": {
+            "plp": {
+                "body": {
+                    "country": "US",
+                    "currency": "USD",
+                    "filters": [],
+                    "getreco": "false",
+                    "offset": 0,
+                    "pageNumber": 1,
+                    "pageSize": 12,
+                    "searchTerm": "",   # ← filled at runtime from params
+                    "sort": []
+                }
+            }
+        }
     }
 }
