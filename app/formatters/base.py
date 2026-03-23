@@ -2,8 +2,6 @@ def format_tool_response(tool_name: str, data: dict) -> str:
 
     if tool_name == "GET_TRENDING":
         recommendation = data.get("homeRecommendation", {})
-
-        # Try each section in priority order, safely extracting productsList
         section = None
         for key in ["TrendingOnSocialMedia", "BestSellers", "NewArrival", "TopDeals"]:
             products = (
@@ -13,7 +11,7 @@ def format_tool_response(tool_name: str, data: dict) -> str:
                 .get("data", {})
                 .get("productsList")
             )
-            if products:  # non-None and non-empty list
+            if products:
                 section = products
                 break
 
@@ -32,7 +30,6 @@ def format_tool_response(tool_name: str, data: dict) -> str:
             or data.get("productsList")
             or []
         )
-
         if not products:
             return "No products found for your search."
 
@@ -41,5 +38,21 @@ def format_tool_response(tool_name: str, data: dict) -> str:
             for p in products[:5]
         )
         return f"Here's what I found:\n{product_lines}"
+
+    if tool_name == "PRODUCT_DETAILS":
+        pdp = (
+            data.get("pdp", {}).get("message", {}).get("data", {})
+            or data.get("product")
+            or data
+        )
+        title = pdp.get("title") or pdp.get("title_ar") or "this product"
+        price = pdp.get("price", {}).get("amount", "N/A")
+        currency = pdp.get("price", {}).get("currency", "")
+        rating = pdp.get("rating", "N/A")
+        return (
+            f"Here are the details for {title}:\n"
+            f"Price: {currency} {price}\n"
+            f"Rating: {rating}/5"
+        )
 
     return "Here's what I found."

@@ -4,7 +4,6 @@ import requests
 from .registry import TOOLS
 
 def extract_json(text: str):
-    # First attempt: grab outermost { ... } and parse
     try:
         start = text.find("{")
         end = text.rfind("}") + 1
@@ -15,7 +14,6 @@ def extract_json(text: str):
     except Exception:
         pass
 
-    # Second attempt: raw_decode finds first valid JSON object
     try:
         decoder = json.JSONDecoder()
         idx = text.find("{")
@@ -42,11 +40,14 @@ def call_tool(tool_name: str, params: dict = {}):
             if tool_name == "SEARCH_PRODUCTS" and "searchTerm" in params:
                 body["plp"]["body"]["searchTerm"] = params["searchTerm"]
 
+            elif tool_name == "PRODUCT_DETAILS":
+                body["productDetails"]["body"]["productId"] = params.get("productId", "")
+
             res = requests.post(
                 tool["url"],
                 json=body,
                 headers={"Content-Type": "application/json"},
-                timeout=10
+                timeout=10,
             )
         else:
             return None

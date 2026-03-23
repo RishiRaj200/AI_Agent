@@ -29,8 +29,20 @@ TOOLS = {
                     "offset": 0,
                     "pageNumber": 1,
                     "pageSize": 12,
-                    "searchTerm": "",   # ← filled at runtime from params
+                    "searchTerm": "",
                     "sort": []
+                }
+            }
+        }
+    },
+
+    "PRODUCT_DETAILS": {
+        "method": "POST",
+        "url": "https://headless.logixal.com/products/VT/pdp",
+        "body": {
+            "productDetails": {
+                "body": {
+                    "productId": ""
                 }
             }
         }
