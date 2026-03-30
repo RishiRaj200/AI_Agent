@@ -46,5 +46,47 @@ TOOLS = {
                 }
             }
         }
+    },
+
+    "VIEW_CART": {
+        "method": "POST",
+        "url": "https://headless.logixal.com/carts/VT/viewCart",
+        "body": {
+            "viewCartAction": {
+                "body": {
+                    "cartId": ""
+                }
+            }
+        }
+    },
+
+    "ADD_TO_CART": {
+        "method": "POST",
+        "url": "https://headless.logixal.com/carts/VT/addToCart",
+        "body": {
+            "addToCartAction": {
+                "body": {
+                    "cartId": "",
+                    "customerId": "",
+                    "productId": "",
+                    "quantity": 1,
+                    "variantId": {}
+                }
+            }
+        }
+    },
+
+    "UPDATE_CART_ITEM": {
+        "method": "POST",
+        "url": "https://headless.logixal.com/carts/VT/updateLineItem",
+        "body": {
+            "updateLineItemAction": {
+                "body": {
+                    "cartId": "",
+                    "lineItemId": "",
+                    "quantity": {}
+                }
+            }
+        }
     }
 }
